@@ -197,7 +197,6 @@
       letter-spacing: -0.02em;
     }
 
-    /* Contenedor del Mapa Editorial + Satélite Georreferenciado */
     .map-box {
       background: #c8d8d9;
       border: 1px solid var(--border);
@@ -215,24 +214,22 @@
       background: #c8d8d9;
     }
 
-    /* Estilo editorial sobre el mapa base */
     .map-box.mode-ilustrado .leaflet-tile-pane {
       filter: sepia(0.32) saturate(0.55) contrast(0.88) brightness(1.06);
-      opacity: 0.42;
+      opacity: 0.45;
       transition: opacity 0.25s, filter 0.25s;
     }
 
     .map-box.mode-satelite .leaflet-tile-pane {
-      filter: sepia(0.12) saturate(0.95) contrast(1.02);
-      opacity: 0.92;
+      filter: sepia(0.1) saturate(0.98) contrast(1.02);
+      opacity: 0.95;
       transition: opacity 0.25s, filter 0.25s;
     }
 
     .map-box.mode-satelite .vector-coastal-layer {
-      opacity: 0.38;
+      opacity: 0.22;
     }
 
-    /* Botón de alternancia de vista del mapa */
     .map-mode-toggle {
       position: absolute;
       top: 14px;
@@ -262,7 +259,6 @@
       color: #fff;
     }
 
-    /* Leyenda compacta de superficies dentro del mapa */
     .map-surface-legend {
       position: absolute;
       bottom: 12px;
@@ -297,7 +293,6 @@
       flex-shrink: 0;
     }
 
-    /* Overlay de flujo de viento animado sobre el mapa */
     .wind-overlay {
       position: absolute;
       inset: 0;
@@ -311,7 +306,6 @@
       height: 100%;
     }
 
-    /* Brújula flotante en el mapa */
     .map-compass {
       position: absolute;
       top: 14px;
@@ -329,7 +323,6 @@
       pointer-events: none;
     }
 
-    /* Marcadores personalizados en el mapa */
     .custom-pin-wrap {
       display: flex;
       align-items: center;
@@ -595,7 +588,6 @@
         <div class="map-box mode-ilustrado" id="map-box">
           <div id="leaflet-map"></div>
 
-          <!-- Brújula sincronizada con la dirección del viento -->
           <div class="map-compass">
             <svg width="46" height="46" viewBox="-23 -23 46 46">
               <text x="0" y="-13" text-anchor="middle" font-size="9" font-weight="800" fill="#4a453c">N</text>
@@ -607,13 +599,11 @@
             </svg>
           </div>
 
-          <!-- Selector de vista Ilustrada / Satélite -->
           <div class="map-mode-toggle">
             <button class="map-mode-btn active" id="btn-mode-ilustrado" onclick="setMapMode('ilustrado')">Ilustrado</button>
             <button class="map-mode-btn" id="btn-mode-satelite" onclick="setMapMode('satelite')">Satélite</button>
           </div>
 
-          <!-- Leyenda visual de elementos de la costa -->
           <div class="map-surface-legend">
             <span class="surface-item"><span class="surface-swatch" style="background:#c8d8d9;"></span>Mar</span>
             <span class="surface-item"><span class="surface-swatch" style="background:#f0e2c4;"></span>Arena</span>
@@ -622,7 +612,6 @@
             <span class="surface-item"><span class="surface-swatch" style="background:#d9c5b2;"></span>Edificios</span>
           </div>
 
-          <!-- Capa animada de partículas de viento (área ampliada para rotación completa) -->
           <div class="wind-overlay">
             <svg viewBox="0 0 400 520" preserveAspectRatio="none">
               <g id="wind-streaks-layer"></g>
@@ -652,14 +641,14 @@
   </div>
 
   <script>
-    // Coordenadas geográficas exactas sobre la costa de Miramar (Norte a Sur)
+    // Coordenadas alineadas exactamente sobre la línea de costa real de Miramar (Norte a Sur)
     const PLAYAS_MIRAMAR = [
       {
         id: "escollera-cero",
         nombre: "Escollera Cero",
         corto: "Escollera Cero",
         lat: -38.2572,
-        lng: -57.8214,
+        lng: -57.8138,
         detras: "médanos bajos, pastizal costero y la escollera norte de piedra",
         reparo: { N: 16, NE: 4, E: 0, SE: 0, S: 6, SO: 32, O: 52, NO: 52 }
       },
@@ -668,7 +657,7 @@
         nombre: "Hijos del Mar",
         corto: "Hijos del Mar",
         lat: -38.2608,
-        lng: -57.8248,
+        lng: -57.8174,
         detras: "médanos altos con pasto y construcciones bajas aisladas",
         reparo: { N: 20, NE: 4, E: 0, SE: 0, S: 6, SO: 36, O: 60, NO: 58 }
       },
@@ -677,7 +666,7 @@
         nombre: "Balneario Charly (Av. del Mar y RP 11)",
         corto: "Balneario Charly",
         lat: -38.2645,
-        lng: -57.8284,
+        lng: -57.8211,
         detras: "médanos medianos, franja verde y arboleda baja",
         reparo: { N: 22, NE: 6, E: 0, SE: 0, S: 8, SO: 38, O: 64, NO: 62 }
       },
@@ -686,7 +675,7 @@
         nombre: "Playa Pública El Durazno",
         corto: "Playa El Durazno",
         lat: -38.2683,
-        lng: -57.8322,
+        lng: -57.8249,
         detras: "desembocadura del arroyo El Durazno, pastizal y médanos abiertos",
         reparo: { N: 18, NE: 5, E: 0, SE: 0, S: 6, SO: 32, O: 54, NO: 54 }
       },
@@ -695,7 +684,7 @@
         nombre: "Playa Miramar (Av. Costanera)",
         corto: "Playa Miramar",
         lat: -38.2719,
-        lng: -57.8358,
+        lng: -57.8285,
         detras: "línea de edificios altos de la costanera, vereda verde y escollera en T",
         reparo: { N: 42, NE: 14, E: 0, SE: 0, S: 14, SO: 48, O: 76, NO: 74 }
       },
@@ -704,7 +693,7 @@
         nombre: "Paseo de La Canat (Calle 33)",
         corto: "Paseo de La Canat",
         lat: -38.2749,
-        lng: -57.8388,
+        lng: -57.8315,
         detras: "paseo costero con césped, edificios urbanos y escolleras en T",
         reparo: { N: 40, NE: 12, E: 0, SE: 0, S: 14, SO: 46, O: 74, NO: 72 }
       },
@@ -713,7 +702,7 @@
         nombre: "Cartel de Miramar",
         corto: "Cartel de Miramar",
         lat: -38.2779,
-        lng: -57.8419,
+        lng: -57.8346,
         detras: "rambla con pasto, frente de edificios céntricos y escolleras en T",
         reparo: { N: 42, NE: 14, E: 0, SE: 0, S: 16, SO: 50, O: 75, NO: 72 }
       },
@@ -722,7 +711,7 @@
         nombre: "Muelle Miramar",
         corto: "Muelle Miramar",
         lat: -38.2809,
-        lng: -57.8449,
+        lng: -57.8376,
         detras: "estructura del muelle, paredón, edificios altos y escollera norte",
         reparo: { N: 38, NE: 12, E: 0, SE: 0, S: 16, SO: 52, O: 74, NO: 70 }
       },
@@ -731,7 +720,7 @@
         nombre: "Reloj de Sol Miramar",
         corto: "Reloj de Sol",
         lat: -38.2839,
-        lng: -57.8481,
+        lng: -57.8408,
         detras: "paredón de costanera, franja verde, edificios y escollera",
         reparo: { N: 40, NE: 12, E: 0, SE: 0, S: 15, SO: 50, O: 75, NO: 72 }
       },
@@ -740,7 +729,7 @@
         nombre: "Pozo de la Burriqueta",
         corto: "Pozo de la Burriqueta",
         lat: -38.2882,
-        lng: -57.8528,
+        lng: -57.8455,
         detras: "camino de piedras, sector rocoso y escollera sur",
         reparo: { N: 24, NE: 6, E: 0, SE: 0, S: 16, SO: 46, O: 68, NO: 66 }
       }
@@ -787,12 +776,12 @@
 
     function initMap() {
       const boundsMiramar = L.latLngBounds(
-        [-38.2965, -57.8660],
-        [-38.2485, -57.8080]
+        [-38.2965, -57.8585],
+        [-38.2485, -57.8005]
       );
 
       map = L.map("leaflet-map", {
-        center: [-38.2735, -57.8355],
+        center: [-38.2735, -57.8285],
         zoom: 14,
         minZoom: 13,
         maxZoom: 17,
@@ -804,16 +793,13 @@
 
       L.control.zoom({ position: "bottomright" }).addTo(map);
 
-      // Capa base satelital ESRI World Imagery (sin API key, muestra la costa real debajo)
       L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
         attribution: "&copy; Esri &mdash; Miramar",
         maxZoom: 18
       }).addTo(map);
 
-      // Capas vectoriales georreferenciadas sobre la costa de Miramar
       dibujarCapasCosteras();
 
-      // Crear marcadores interactivos en cada coordenada real
       PLAYAS_MIRAMAR.forEach(p => {
         const icon = L.divIcon({
           className: "",
@@ -836,22 +822,22 @@
     function dibujarCapasCosteras() {
       const opts = { interactive: false, className: "vector-coastal-layer" };
 
-      // 1. Mar (polígono al Este/Sudeste de la línea de orilla)
+      // 1. Mar (polígono al Este/Sudeste de la línea de orilla real)
       const marCoords = [
-        [-38.2450, -57.8105],
-        [-38.2572, -57.8208],
-        [-38.2608, -57.8242],
-        [-38.2645, -57.8278],
-        [-38.2683, -57.8316],
-        [-38.2719, -57.8352],
-        [-38.2749, -57.8382],
-        [-38.2779, -57.8413],
-        [-38.2809, -57.8443],
-        [-38.2839, -57.8475],
-        [-38.2882, -57.8522],
-        [-38.3000, -57.8640],
-        [-38.3000, -57.7950],
-        [-38.2450, -57.7950]
+        [-38.2450, -57.8025],
+        [-38.2572, -57.8132],
+        [-38.2608, -57.8168],
+        [-38.2645, -57.8205],
+        [-38.2683, -57.8243],
+        [-38.2719, -57.8279],
+        [-38.2749, -57.8309],
+        [-38.2779, -57.8340],
+        [-38.2809, -57.8370],
+        [-38.2839, -57.8402],
+        [-38.2882, -57.8449],
+        [-38.3000, -57.8565],
+        [-38.3000, -57.7850],
+        [-38.2450, -57.7850]
       ];
       L.polygon(marCoords, {
         ...opts,
@@ -861,33 +847,33 @@
         fillOpacity: 0.72
       }).addTo(map);
 
-      // 2. Franja de Arena (entre la orilla y el límite de médanos / costanera)
+      // 2. Franja de Arena (sobre la playa real)
       const arenaCoords = [
-        [-38.2530, -57.8178],
-        [-38.2572, -57.8211],
-        [-38.2608, -57.8245],
-        [-38.2645, -57.8281],
-        [-38.2683, -57.8319],
-        [-38.2719, -57.8355],
-        [-38.2749, -57.8385],
-        [-38.2779, -57.8416],
-        [-38.2809, -57.8446],
-        [-38.2839, -57.8478],
-        [-38.2882, -57.8525],
-        [-38.2910, -57.8555],
+        [-38.2530, -57.8098],
+        [-38.2572, -57.8135],
+        [-38.2608, -57.8171],
+        [-38.2645, -57.8208],
+        [-38.2683, -57.8246],
+        [-38.2719, -57.8282],
+        [-38.2749, -57.8312],
+        [-38.2779, -57.8343],
+        [-38.2809, -57.8373],
+        [-38.2839, -57.8405],
+        [-38.2882, -57.8452],
+        [-38.2910, -57.8482],
         // Borde interno (contra pasto/costanera)
-        [-38.2905, -57.8565],
-        [-38.2876, -57.8535],
-        [-38.2833, -57.8489],
-        [-38.2803, -57.8459],
-        [-38.2773, -57.8429],
-        [-38.2743, -57.8399],
-        [-38.2713, -57.8369],
-        [-38.2676, -57.8336],
-        [-38.2638, -57.8299],
-        [-38.2600, -57.8263],
-        [-38.2564, -57.8228],
-        [-38.2524, -57.8194]
+        [-38.2905, -57.8492],
+        [-38.2876, -57.8462],
+        [-38.2833, -57.8416],
+        [-38.2803, -57.8386],
+        [-38.2773, -57.8356],
+        [-38.2743, -57.8326],
+        [-38.2713, -57.8296],
+        [-38.2676, -57.8263],
+        [-38.2638, -57.8226],
+        [-38.2600, -57.8190],
+        [-38.2564, -57.8155],
+        [-38.2524, -57.8121]
       ];
       L.polygon(arenaCoords, {
         ...opts,
@@ -897,33 +883,33 @@
         fillOpacity: 0.85
       }).addTo(map);
 
-      // 3. Costa con pasto, médanos verdes y paseo costero (franja verde detrás de la arena)
+      // 3. Costa con pasto, médanos verdes y paseo costero
       const pastoCoords = [
-        [-38.2524, -57.8194],
-        [-38.2564, -57.8228],
-        [-38.2600, -57.8263],
-        [-38.2638, -57.8299],
-        [-38.2676, -57.8336],
-        [-38.2713, -57.8369],
-        [-38.2743, -57.8399],
-        [-38.2773, -57.8429],
-        [-38.2803, -57.8459],
-        [-38.2833, -57.8489],
-        [-38.2876, -57.8535],
-        [-38.2905, -57.8565],
-        // Borde interno (hacia la ciudad / ruta)
-        [-38.2895, -57.8588],
-        [-38.2865, -57.8555],
-        [-38.2827, -57.8504],
-        [-38.2797, -57.8474],
-        [-38.2767, -57.8444],
-        [-38.2737, -57.8414],
-        [-38.2706, -57.8384],
-        [-38.2668, -57.8362],
-        [-38.2630, -57.8325],
-        [-38.2592, -57.8289],
-        [-38.2555, -57.8255],
-        [-38.2515, -57.8220]
+        [-38.2524, -57.8121],
+        [-38.2564, -57.8155],
+        [-38.2600, -57.8190],
+        [-38.2638, -57.8226],
+        [-38.2676, -57.8263],
+        [-38.2713, -57.8296],
+        [-38.2743, -57.8326],
+        [-38.2773, -57.8356],
+        [-38.2803, -57.8386],
+        [-38.2833, -57.8416],
+        [-38.2876, -57.8462],
+        [-38.2905, -57.8492],
+        // Borde interno (contra Av. Costanera / RP 11)
+        [-38.2895, -57.8515],
+        [-38.2865, -57.8482],
+        [-38.2827, -57.8431],
+        [-38.2797, -57.8401],
+        [-38.2767, -57.8371],
+        [-38.2737, -57.8341],
+        [-38.2706, -57.8311],
+        [-38.2668, -57.8289],
+        [-38.2630, -57.8252],
+        [-38.2592, -57.8216],
+        [-38.2555, -57.8182],
+        [-38.2515, -57.8147]
       ];
       L.polygon(pastoCoords, {
         ...opts,
@@ -933,23 +919,22 @@
         fillOpacity: 0.84
       }).addTo(map);
 
-      // 4. Línea de edificios (frente edificado de Av. Costanera desde El Durazno hasta Reloj de Sol)
+      // 4. Línea de edificios (frente urbano sobre Av. Costanera)
       const edificiosCoords = [
-        [-38.2698, -57.8378],
-        [-38.2706, -57.8384],
-        [-38.2737, -57.8414],
-        [-38.2767, -57.8444],
-        [-38.2797, -57.8474],
-        [-38.2827, -57.8504],
-        [-38.2852, -57.8529],
-        // Profundidad de manzanas edificadas
-        [-38.2842, -57.8552],
-        [-38.2817, -57.8527],
-        [-38.2787, -57.8497],
-        [-38.2757, -57.8467],
-        [-38.2727, -57.8437],
-        [-38.2696, -57.8407],
-        [-38.2688, -57.8400]
+        [-38.2698, -57.8305],
+        [-38.2706, -57.8311],
+        [-38.2737, -57.8341],
+        [-38.2767, -57.8371],
+        [-38.2797, -57.8401],
+        [-38.2827, -57.8431],
+        [-38.2852, -57.8456],
+        [-38.2842, -57.8479],
+        [-38.2817, -57.8454],
+        [-38.2787, -57.8424],
+        [-38.2757, -57.8394],
+        [-38.2727, -57.8364],
+        [-38.2696, -57.8334],
+        [-38.2688, -57.8327]
       ];
       L.polygon(edificiosCoords, {
         ...opts,
@@ -959,26 +944,26 @@
         fillOpacity: 0.88
       }).addTo(map);
 
-      // 5. Escolleras en T, Muelle y Caminos de Piedras
+      // 5. Escolleras en T, Muelle y Caminos de Piedras sobre la costa real
       const estructurasPiedra = [
         // Escollera Cero (Norte)
-        [[-38.2568, -57.8218], [-38.2578, -57.8195]],
+        [[-38.2568, -57.8142], [-38.2578, -57.8119]],
         // Escollera en T - Playa Miramar
-        [[-38.2712, -57.8358], [-38.2722, -57.8336]],
-        [[-38.2716, -57.8340], [-38.2728, -57.8332]],
+        [[-38.2712, -57.8285], [-38.2722, -57.8263]],
+        [[-38.2716, -57.8267], [-38.2728, -57.8259]],
         // Escollera en T - Paseo de La Canat
-        [[-38.2742, -57.8388], [-38.2752, -57.8366]],
-        [[-38.2746, -57.8370], [-38.2758, -57.8362]],
+        [[-38.2742, -57.8315], [-38.2752, -57.8293]],
+        [[-38.2746, -57.8297], [-38.2758, -57.8289]],
         // Escollera en T - Cartel de Miramar
-        [[-38.2772, -57.8419], [-38.2782, -57.8397]],
-        [[-38.2776, -57.8401], [-38.2788, -57.8393]],
-        // Muelle Miramar (estructura larga hacia el mar)
-        [[-38.2806, -57.8453], [-38.2820, -57.8422]],
+        [[-38.2772, -57.8346], [-38.2782, -57.8324]],
+        [[-38.2776, -57.8328], [-38.2788, -57.8320]],
+        // Muelle Miramar
+        [[-38.2806, -57.8380], [-38.2820, -57.8349]],
         // Escollera Reloj de Sol
-        [[-38.2836, -57.8482], [-38.2846, -57.8460]],
+        [[-38.2836, -57.8409], [-38.2846, -57.8387]],
         // Camino de piedras y defensa rocosa - Pozo de la Burriqueta
-        [[-38.2865, -57.8515], [-38.2882, -57.8528], [-38.2902, -57.8548]],
-        [[-38.2882, -57.8528], [-38.2893, -57.8505]]
+        [[-38.2865, -57.8442], [-38.2882, -57.8455], [-38.2902, -57.8475]],
+        [[-38.2882, -57.8455], [-38.2893, -57.8432]]
       ];
 
       estructurasPiedra.forEach(trazo => {
@@ -1060,7 +1045,6 @@
         const intensidad = velocidadViento * 0.65 + (rafagasViento || velocidadViento) * 0.35;
         const duracion = Math.max(0.55, 3.2 - intensidad * 0.055).toFixed(2);
         let linesHTML = "";
-        // Grilla ampliada de 600x600 centrada en (200, 260) para cubrir diagonales sin cortes
         for (let gx = -100; gx <= 500; gx += 75) {
           for (let gy = -40; gy <= 560; gy += 85) {
             const offsetX = (gy % 170 === 0) ? 28 : 0;
@@ -1098,7 +1082,7 @@
     }
 
     async function cargarClima() {
-      const url = "https://api.open-meteo.com/v1/forecast?latitude=-38.2719&longitude=-57.8397&hourly=temperature_2m,wind_speed_10m,wind_direction_10m,wind_gusts_10m&timezone=America%2FArgentina%2FBuenos_Aires&forecast_days=3";
+      const url = "https://api.open-meteo.com/v1/forecast?latitude=-38.2719&longitude=-57.8285&hourly=temperature_2m,wind_speed_10m,wind_direction_10m,wind_gusts_10m&timezone=America%2FArgentina%2FBuenos_Aires&forecast_days=3";
       try {
         const res = await fetch(url);
         weatherData = await res.json();
@@ -1302,8 +1286,7 @@
     cargarClima();
   </script>
 </body>
-</html>
-<!DOCTYPE html>
+</html><!DOCTYPE html>
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
@@ -1502,7 +1485,6 @@
       letter-spacing: -0.02em;
     }
 
-    /* Contenedor del Mapa Editorial + Satélite Georreferenciado */
     .map-box {
       background: #c8d8d9;
       border: 1px solid var(--border);
@@ -1520,24 +1502,22 @@
       background: #c8d8d9;
     }
 
-    /* Estilo editorial sobre el mapa base */
     .map-box.mode-ilustrado .leaflet-tile-pane {
       filter: sepia(0.32) saturate(0.55) contrast(0.88) brightness(1.06);
-      opacity: 0.42;
+      opacity: 0.45;
       transition: opacity 0.25s, filter 0.25s;
     }
 
     .map-box.mode-satelite .leaflet-tile-pane {
-      filter: sepia(0.12) saturate(0.95) contrast(1.02);
-      opacity: 0.92;
+      filter: sepia(0.1) saturate(0.98) contrast(1.02);
+      opacity: 0.95;
       transition: opacity 0.25s, filter 0.25s;
     }
 
     .map-box.mode-satelite .vector-coastal-layer {
-      opacity: 0.38;
+      opacity: 0.22;
     }
 
-    /* Botón de alternancia de vista del mapa */
     .map-mode-toggle {
       position: absolute;
       top: 14px;
@@ -1567,7 +1547,6 @@
       color: #fff;
     }
 
-    /* Leyenda compacta de superficies dentro del mapa */
     .map-surface-legend {
       position: absolute;
       bottom: 12px;
@@ -1602,7 +1581,6 @@
       flex-shrink: 0;
     }
 
-    /* Overlay de flujo de viento animado sobre el mapa */
     .wind-overlay {
       position: absolute;
       inset: 0;
@@ -1616,7 +1594,6 @@
       height: 100%;
     }
 
-    /* Brújula flotante en el mapa */
     .map-compass {
       position: absolute;
       top: 14px;
@@ -1634,7 +1611,6 @@
       pointer-events: none;
     }
 
-    /* Marcadores personalizados en el mapa */
     .custom-pin-wrap {
       display: flex;
       align-items: center;
@@ -1900,7 +1876,6 @@
         <div class="map-box mode-ilustrado" id="map-box">
           <div id="leaflet-map"></div>
 
-          <!-- Brújula sincronizada con la dirección del viento -->
           <div class="map-compass">
             <svg width="46" height="46" viewBox="-23 -23 46 46">
               <text x="0" y="-13" text-anchor="middle" font-size="9" font-weight="800" fill="#4a453c">N</text>
@@ -1912,13 +1887,11 @@
             </svg>
           </div>
 
-          <!-- Selector de vista Ilustrada / Satélite -->
           <div class="map-mode-toggle">
             <button class="map-mode-btn active" id="btn-mode-ilustrado" onclick="setMapMode('ilustrado')">Ilustrado</button>
             <button class="map-mode-btn" id="btn-mode-satelite" onclick="setMapMode('satelite')">Satélite</button>
           </div>
 
-          <!-- Leyenda visual de elementos de la costa -->
           <div class="map-surface-legend">
             <span class="surface-item"><span class="surface-swatch" style="background:#c8d8d9;"></span>Mar</span>
             <span class="surface-item"><span class="surface-swatch" style="background:#f0e2c4;"></span>Arena</span>
@@ -1927,7 +1900,6 @@
             <span class="surface-item"><span class="surface-swatch" style="background:#d9c5b2;"></span>Edificios</span>
           </div>
 
-          <!-- Capa animada de partículas de viento (área ampliada para rotación completa) -->
           <div class="wind-overlay">
             <svg viewBox="0 0 400 520" preserveAspectRatio="none">
               <g id="wind-streaks-layer"></g>
@@ -1957,14 +1929,14 @@
   </div>
 
   <script>
-    // Coordenadas geográficas exactas sobre la costa de Miramar (Norte a Sur)
+    // Coordenadas alineadas exactamente sobre la línea de costa real de Miramar (Norte a Sur)
     const PLAYAS_MIRAMAR = [
       {
         id: "escollera-cero",
         nombre: "Escollera Cero",
         corto: "Escollera Cero",
         lat: -38.2572,
-        lng: -57.8214,
+        lng: -57.8138,
         detras: "médanos bajos, pastizal costero y la escollera norte de piedra",
         reparo: { N: 16, NE: 4, E: 0, SE: 0, S: 6, SO: 32, O: 52, NO: 52 }
       },
@@ -1973,7 +1945,7 @@
         nombre: "Hijos del Mar",
         corto: "Hijos del Mar",
         lat: -38.2608,
-        lng: -57.8248,
+        lng: -57.8174,
         detras: "médanos altos con pasto y construcciones bajas aisladas",
         reparo: { N: 20, NE: 4, E: 0, SE: 0, S: 6, SO: 36, O: 60, NO: 58 }
       },
@@ -1982,7 +1954,7 @@
         nombre: "Balneario Charly (Av. del Mar y RP 11)",
         corto: "Balneario Charly",
         lat: -38.2645,
-        lng: -57.8284,
+        lng: -57.8211,
         detras: "médanos medianos, franja verde y arboleda baja",
         reparo: { N: 22, NE: 6, E: 0, SE: 0, S: 8, SO: 38, O: 64, NO: 62 }
       },
@@ -1991,7 +1963,7 @@
         nombre: "Playa Pública El Durazno",
         corto: "Playa El Durazno",
         lat: -38.2683,
-        lng: -57.8322,
+        lng: -57.8249,
         detras: "desembocadura del arroyo El Durazno, pastizal y médanos abiertos",
         reparo: { N: 18, NE: 5, E: 0, SE: 0, S: 6, SO: 32, O: 54, NO: 54 }
       },
@@ -2000,7 +1972,7 @@
         nombre: "Playa Miramar (Av. Costanera)",
         corto: "Playa Miramar",
         lat: -38.2719,
-        lng: -57.8358,
+        lng: -57.8285,
         detras: "línea de edificios altos de la costanera, vereda verde y escollera en T",
         reparo: { N: 42, NE: 14, E: 0, SE: 0, S: 14, SO: 48, O: 76, NO: 74 }
       },
@@ -2009,7 +1981,7 @@
         nombre: "Paseo de La Canat (Calle 33)",
         corto: "Paseo de La Canat",
         lat: -38.2749,
-        lng: -57.8388,
+        lng: -57.8315,
         detras: "paseo costero con césped, edificios urbanos y escolleras en T",
         reparo: { N: 40, NE: 12, E: 0, SE: 0, S: 14, SO: 46, O: 74, NO: 72 }
       },
@@ -2018,7 +1990,7 @@
         nombre: "Cartel de Miramar",
         corto: "Cartel de Miramar",
         lat: -38.2779,
-        lng: -57.8419,
+        lng: -57.8346,
         detras: "rambla con pasto, frente de edificios céntricos y escolleras en T",
         reparo: { N: 42, NE: 14, E: 0, SE: 0, S: 16, SO: 50, O: 75, NO: 72 }
       },
@@ -2027,7 +1999,7 @@
         nombre: "Muelle Miramar",
         corto: "Muelle Miramar",
         lat: -38.2809,
-        lng: -57.8449,
+        lng: -57.8376,
         detras: "estructura del muelle, paredón, edificios altos y escollera norte",
         reparo: { N: 38, NE: 12, E: 0, SE: 0, S: 16, SO: 52, O: 74, NO: 70 }
       },
@@ -2036,7 +2008,7 @@
         nombre: "Reloj de Sol Miramar",
         corto: "Reloj de Sol",
         lat: -38.2839,
-        lng: -57.8481,
+        lng: -57.8408,
         detras: "paredón de costanera, franja verde, edificios y escollera",
         reparo: { N: 40, NE: 12, E: 0, SE: 0, S: 15, SO: 50, O: 75, NO: 72 }
       },
@@ -2045,7 +2017,7 @@
         nombre: "Pozo de la Burriqueta",
         corto: "Pozo de la Burriqueta",
         lat: -38.2882,
-        lng: -57.8528,
+        lng: -57.8455,
         detras: "camino de piedras, sector rocoso y escollera sur",
         reparo: { N: 24, NE: 6, E: 0, SE: 0, S: 16, SO: 46, O: 68, NO: 66 }
       }
@@ -2092,12 +2064,12 @@
 
     function initMap() {
       const boundsMiramar = L.latLngBounds(
-        [-38.2965, -57.8660],
-        [-38.2485, -57.8080]
+        [-38.2965, -57.8585],
+        [-38.2485, -57.8005]
       );
 
       map = L.map("leaflet-map", {
-        center: [-38.2735, -57.8355],
+        center: [-38.2735, -57.8285],
         zoom: 14,
         minZoom: 13,
         maxZoom: 17,
@@ -2109,16 +2081,13 @@
 
       L.control.zoom({ position: "bottomright" }).addTo(map);
 
-      // Capa base satelital ESRI World Imagery (sin API key, muestra la costa real debajo)
       L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
         attribution: "&copy; Esri &mdash; Miramar",
         maxZoom: 18
       }).addTo(map);
 
-      // Capas vectoriales georreferenciadas sobre la costa de Miramar
       dibujarCapasCosteras();
 
-      // Crear marcadores interactivos en cada coordenada real
       PLAYAS_MIRAMAR.forEach(p => {
         const icon = L.divIcon({
           className: "",
@@ -2141,22 +2110,22 @@
     function dibujarCapasCosteras() {
       const opts = { interactive: false, className: "vector-coastal-layer" };
 
-      // 1. Mar (polígono al Este/Sudeste de la línea de orilla)
+      // 1. Mar (polígono al Este/Sudeste de la línea de orilla real)
       const marCoords = [
-        [-38.2450, -57.8105],
-        [-38.2572, -57.8208],
-        [-38.2608, -57.8242],
-        [-38.2645, -57.8278],
-        [-38.2683, -57.8316],
-        [-38.2719, -57.8352],
-        [-38.2749, -57.8382],
-        [-38.2779, -57.8413],
-        [-38.2809, -57.8443],
-        [-38.2839, -57.8475],
-        [-38.2882, -57.8522],
-        [-38.3000, -57.8640],
-        [-38.3000, -57.7950],
-        [-38.2450, -57.7950]
+        [-38.2450, -57.8025],
+        [-38.2572, -57.8132],
+        [-38.2608, -57.8168],
+        [-38.2645, -57.8205],
+        [-38.2683, -57.8243],
+        [-38.2719, -57.8279],
+        [-38.2749, -57.8309],
+        [-38.2779, -57.8340],
+        [-38.2809, -57.8370],
+        [-38.2839, -57.8402],
+        [-38.2882, -57.8449],
+        [-38.3000, -57.8565],
+        [-38.3000, -57.7850],
+        [-38.2450, -57.7850]
       ];
       L.polygon(marCoords, {
         ...opts,
@@ -2166,33 +2135,33 @@
         fillOpacity: 0.72
       }).addTo(map);
 
-      // 2. Franja de Arena (entre la orilla y el límite de médanos / costanera)
+      // 2. Franja de Arena (sobre la playa real)
       const arenaCoords = [
-        [-38.2530, -57.8178],
-        [-38.2572, -57.8211],
-        [-38.2608, -57.8245],
-        [-38.2645, -57.8281],
-        [-38.2683, -57.8319],
-        [-38.2719, -57.8355],
-        [-38.2749, -57.8385],
-        [-38.2779, -57.8416],
-        [-38.2809, -57.8446],
-        [-38.2839, -57.8478],
-        [-38.2882, -57.8525],
-        [-38.2910, -57.8555],
+        [-38.2530, -57.8098],
+        [-38.2572, -57.8135],
+        [-38.2608, -57.8171],
+        [-38.2645, -57.8208],
+        [-38.2683, -57.8246],
+        [-38.2719, -57.8282],
+        [-38.2749, -57.8312],
+        [-38.2779, -57.8343],
+        [-38.2809, -57.8373],
+        [-38.2839, -57.8405],
+        [-38.2882, -57.8452],
+        [-38.2910, -57.8482],
         // Borde interno (contra pasto/costanera)
-        [-38.2905, -57.8565],
-        [-38.2876, -57.8535],
-        [-38.2833, -57.8489],
-        [-38.2803, -57.8459],
-        [-38.2773, -57.8429],
-        [-38.2743, -57.8399],
-        [-38.2713, -57.8369],
-        [-38.2676, -57.8336],
-        [-38.2638, -57.8299],
-        [-38.2600, -57.8263],
-        [-38.2564, -57.8228],
-        [-38.2524, -57.8194]
+        [-38.2905, -57.8492],
+        [-38.2876, -57.8462],
+        [-38.2833, -57.8416],
+        [-38.2803, -57.8386],
+        [-38.2773, -57.8356],
+        [-38.2743, -57.8326],
+        [-38.2713, -57.8296],
+        [-38.2676, -57.8263],
+        [-38.2638, -57.8226],
+        [-38.2600, -57.8190],
+        [-38.2564, -57.8155],
+        [-38.2524, -57.8121]
       ];
       L.polygon(arenaCoords, {
         ...opts,
@@ -2202,33 +2171,33 @@
         fillOpacity: 0.85
       }).addTo(map);
 
-      // 3. Costa con pasto, médanos verdes y paseo costero (franja verde detrás de la arena)
+      // 3. Costa con pasto, médanos verdes y paseo costero
       const pastoCoords = [
-        [-38.2524, -57.8194],
-        [-38.2564, -57.8228],
-        [-38.2600, -57.8263],
-        [-38.2638, -57.8299],
-        [-38.2676, -57.8336],
-        [-38.2713, -57.8369],
-        [-38.2743, -57.8399],
-        [-38.2773, -57.8429],
-        [-38.2803, -57.8459],
-        [-38.2833, -57.8489],
-        [-38.2876, -57.8535],
-        [-38.2905, -57.8565],
-        // Borde interno (hacia la ciudad / ruta)
-        [-38.2895, -57.8588],
-        [-38.2865, -57.8555],
-        [-38.2827, -57.8504],
-        [-38.2797, -57.8474],
-        [-38.2767, -57.8444],
-        [-38.2737, -57.8414],
-        [-38.2706, -57.8384],
-        [-38.2668, -57.8362],
-        [-38.2630, -57.8325],
-        [-38.2592, -57.8289],
-        [-38.2555, -57.8255],
-        [-38.2515, -57.8220]
+        [-38.2524, -57.8121],
+        [-38.2564, -57.8155],
+        [-38.2600, -57.8190],
+        [-38.2638, -57.8226],
+        [-38.2676, -57.8263],
+        [-38.2713, -57.8296],
+        [-38.2743, -57.8326],
+        [-38.2773, -57.8356],
+        [-38.2803, -57.8386],
+        [-38.2833, -57.8416],
+        [-38.2876, -57.8462],
+        [-38.2905, -57.8492],
+        // Borde interno (contra Av. Costanera / RP 11)
+        [-38.2895, -57.8515],
+        [-38.2865, -57.8482],
+        [-38.2827, -57.8431],
+        [-38.2797, -57.8401],
+        [-38.2767, -57.8371],
+        [-38.2737, -57.8341],
+        [-38.2706, -57.8311],
+        [-38.2668, -57.8289],
+        [-38.2630, -57.8252],
+        [-38.2592, -57.8216],
+        [-38.2555, -57.8182],
+        [-38.2515, -57.8147]
       ];
       L.polygon(pastoCoords, {
         ...opts,
@@ -2238,23 +2207,22 @@
         fillOpacity: 0.84
       }).addTo(map);
 
-      // 4. Línea de edificios (frente edificado de Av. Costanera desde El Durazno hasta Reloj de Sol)
+      // 4. Línea de edificios (frente urbano sobre Av. Costanera)
       const edificiosCoords = [
-        [-38.2698, -57.8378],
-        [-38.2706, -57.8384],
-        [-38.2737, -57.8414],
-        [-38.2767, -57.8444],
-        [-38.2797, -57.8474],
-        [-38.2827, -57.8504],
-        [-38.2852, -57.8529],
-        // Profundidad de manzanas edificadas
-        [-38.2842, -57.8552],
-        [-38.2817, -57.8527],
-        [-38.2787, -57.8497],
-        [-38.2757, -57.8467],
-        [-38.2727, -57.8437],
-        [-38.2696, -57.8407],
-        [-38.2688, -57.8400]
+        [-38.2698, -57.8305],
+        [-38.2706, -57.8311],
+        [-38.2737, -57.8341],
+        [-38.2767, -57.8371],
+        [-38.2797, -57.8401],
+        [-38.2827, -57.8431],
+        [-38.2852, -57.8456],
+        [-38.2842, -57.8479],
+        [-38.2817, -57.8454],
+        [-38.2787, -57.8424],
+        [-38.2757, -57.8394],
+        [-38.2727, -57.8364],
+        [-38.2696, -57.8334],
+        [-38.2688, -57.8327]
       ];
       L.polygon(edificiosCoords, {
         ...opts,
@@ -2264,26 +2232,26 @@
         fillOpacity: 0.88
       }).addTo(map);
 
-      // 5. Escolleras en T, Muelle y Caminos de Piedras
+      // 5. Escolleras en T, Muelle y Caminos de Piedras sobre la costa real
       const estructurasPiedra = [
         // Escollera Cero (Norte)
-        [[-38.2568, -57.8218], [-38.2578, -57.8195]],
+        [[-38.2568, -57.8142], [-38.2578, -57.8119]],
         // Escollera en T - Playa Miramar
-        [[-38.2712, -57.8358], [-38.2722, -57.8336]],
-        [[-38.2716, -57.8340], [-38.2728, -57.8332]],
+        [[-38.2712, -57.8285], [-38.2722, -57.8263]],
+        [[-38.2716, -57.8267], [-38.2728, -57.8259]],
         // Escollera en T - Paseo de La Canat
-        [[-38.2742, -57.8388], [-38.2752, -57.8366]],
-        [[-38.2746, -57.8370], [-38.2758, -57.8362]],
+        [[-38.2742, -57.8315], [-38.2752, -57.8293]],
+        [[-38.2746, -57.8297], [-38.2758, -57.8289]],
         // Escollera en T - Cartel de Miramar
-        [[-38.2772, -57.8419], [-38.2782, -57.8397]],
-        [[-38.2776, -57.8401], [-38.2788, -57.8393]],
-        // Muelle Miramar (estructura larga hacia el mar)
-        [[-38.2806, -57.8453], [-38.2820, -57.8422]],
+        [[-38.2772, -57.8346], [-38.2782, -57.8324]],
+        [[-38.2776, -57.8328], [-38.2788, -57.8320]],
+        // Muelle Miramar
+        [[-38.2806, -57.8380], [-38.2820, -57.8349]],
         // Escollera Reloj de Sol
-        [[-38.2836, -57.8482], [-38.2846, -57.8460]],
+        [[-38.2836, -57.8409], [-38.2846, -57.8387]],
         // Camino de piedras y defensa rocosa - Pozo de la Burriqueta
-        [[-38.2865, -57.8515], [-38.2882, -57.8528], [-38.2902, -57.8548]],
-        [[-38.2882, -57.8528], [-38.2893, -57.8505]]
+        [[-38.2865, -57.8442], [-38.2882, -57.8455], [-38.2902, -57.8475]],
+        [[-38.2882, -57.8455], [-38.2893, -57.8432]]
       ];
 
       estructurasPiedra.forEach(trazo => {
@@ -2365,7 +2333,6 @@
         const intensidad = velocidadViento * 0.65 + (rafagasViento || velocidadViento) * 0.35;
         const duracion = Math.max(0.55, 3.2 - intensidad * 0.055).toFixed(2);
         let linesHTML = "";
-        // Grilla ampliada de 600x600 centrada en (200, 260) para cubrir diagonales sin cortes
         for (let gx = -100; gx <= 500; gx += 75) {
           for (let gy = -40; gy <= 560; gy += 85) {
             const offsetX = (gy % 170 === 0) ? 28 : 0;
@@ -2403,7 +2370,7 @@
     }
 
     async function cargarClima() {
-      const url = "https://api.open-meteo.com/v1/forecast?latitude=-38.2719&longitude=-57.8397&hourly=temperature_2m,wind_speed_10m,wind_direction_10m,wind_gusts_10m&timezone=America%2FArgentina%2FBuenos_Aires&forecast_days=3";
+      const url = "https://api.open-meteo.com/v1/forecast?latitude=-38.2719&longitude=-57.8285&hourly=temperature_2m,wind_speed_10m,wind_direction_10m,wind_gusts_10m&timezone=America%2FArgentina%2FBuenos_Aires&forecast_days=3";
       try {
         const res = await fetch(url);
         weatherData = await res.json();
