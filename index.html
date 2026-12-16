@@ -1,1 +1,1042 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Reparito Miramar: a qué playa ir según el viento</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <style>
+    :root {
+      --bg: #f4efe6;
+      --card: #fdfbf7;
+      --text: #25221e;
+      --muted: #6f695f;
+      --border: #e2dac9;
+      --accent: #425432;
+      --badge-reparito: #d9ead3;
+      --badge-reparito-text: #274e13;
+      --badge-zafa: #fff2cc;
+      --badge-zafa-text: #7f6000;
+      --badge-vuela: #fce5cd;
+      --badge-vuela-text: #b45f06;
+      --badge-no: #f4cccc;
+      --badge-no-text: #990000;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding: 20px 16px 60px;
+    }
+
+    .container {
+      max-width: 1020px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+    }
+
+    .logo {
+      font-weight: 800;
+      font-size: 1.3rem;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .logo-icon {
+      width: 24px;
+      height: 24px;
+      border: 2px solid var(--text);
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+    }
+
+    .logo span.city {
+      background: var(--accent);
+      color: #fff;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 0.82rem;
+    }
+
+    .share-btn {
+      background: #c84b31;
+      color: #fff;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s;
+    }
+
+    .share-btn:hover { background: #b03e26; }
+
+    .hero-time {
+      font-size: 0.92rem;
+      color: #c84b31;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    h1 {
+      font-size: clamp(1.8rem, 4vw, 2.7rem);
+      line-height: 1.1;
+      letter-spacing: -0.03em;
+      margin-bottom: 22px;
+      max-width: 780px;
+    }
+
+    .controls {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 20px;
+      margin-bottom: 28px;
+    }
+
+    .controls-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .days {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .day-btn {
+      border: 1px solid var(--border);
+      background: transparent;
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      color: var(--text);
+      transition: all 0.15s;
+    }
+
+    .day-btn.active {
+      background: var(--text);
+      color: #fff;
+      border-color: var(--text);
+    }
+
+    .temp-pill {
+      font-weight: 700;
+      background: var(--bg);
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-size: 0.92rem;
+      border: 1px solid var(--border);
+    }
+
+    .slider-wrap { margin-bottom: 12px; }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .hours-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .wind-summary {
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      font-size: 0.95rem;
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 400px 1fr;
+      gap: 28px;
+      align-items: start;
+    }
+
+    @media (max-width: 850px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .section-title {
+      font-size: 1.2rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+      letter-spacing: -0.02em;
+    }
+
+    .map-box {
+      background: #dfd7c5;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      position: relative;
+      height: 530px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+    }
+
+    #leaflet-map {
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+    }
+
+    .leaflet-tile-pane {
+      filter: sepia(0.18) saturate(0.88) contrast(0.98) brightness(1.03);
+    }
+
+    .wind-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 450;
+      overflow: hidden;
+    }
+
+    .wind-overlay svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    .map-compass {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      z-index: 500;
+      background: rgba(253, 251, 247, 0.94);
+      border: 1px solid var(--border);
+      border-radius: 50%;
+      width: 54px;
+      height: 54px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+      pointer-events: none;
+    }
+
+    .custom-pin-wrap {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .custom-pin-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      border: 2px solid #fff;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.5);
+      transition: transform 0.15s;
+      flex-shrink: 0;
+    }
+
+    .custom-pin-wrap.selected .custom-pin-dot {
+      transform: scale(1.35);
+      box-shadow: 0 0 0 4px rgba(66, 84, 50, 0.35), 0 1px 4px rgba(0,0,0,0.5);
+    }
+
+    .custom-pin-label {
+      background: rgba(253, 251, 247, 0.95);
+      color: var(--text);
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-size: 10.5px;
+      font-weight: 700;
+      border: 1px solid rgba(226, 218, 201, 0.95);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.16);
+      line-height: 1.2;
+    }
+
+    .custom-pin-wrap.selected .custom-pin-label {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .map-caption {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+
+    .beach-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .beach-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      cursor: pointer;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .beach-card:hover { border-color: #bfb59e; }
+    .beach-card.open {
+      border-color: #9e937c;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    }
+
+    .beach-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .beach-left {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    .rank {
+      font-weight: 700;
+      color: var(--muted);
+      font-size: 0.9rem;
+      min-width: 18px;
+      padding-top: 2px;
+    }
+
+    .beach-name {
+      font-weight: 700;
+      font-size: 1.05rem;
+      margin-bottom: 4px;
+    }
+
+    .beach-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .badge {
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 0.78rem;
+    }
+
+    .badge.reparito { background: var(--badge-reparito); color: var(--badge-reparito-text); }
+    .badge.zafa { background: var(--badge-zafa); color: var(--badge-zafa-text); }
+    .badge.vuela { background: var(--badge-vuela); color: var(--badge-vuela-text); }
+    .badge.no { background: var(--badge-no); color: var(--badge-no-text); }
+
+    .beach-right {
+      text-align: right;
+      min-width: 75px;
+    }
+
+    .wind-val {
+      font-size: 1.4rem;
+      font-weight: 800;
+      line-height: 1.1;
+    }
+
+    .wind-unit {
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .beach-details {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: none;
+    }
+
+    .beach-card.open .beach-details { display: block; }
+
+    .hourly-strip {
+      display: grid;
+      grid-template-columns: repeat(13, 1fr);
+      gap: 3px;
+      margin: 10px 0 14px;
+    }
+
+    .hour-pill {
+      text-align: center;
+      padding: 5px 2px;
+      border-radius: 5px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      border: 1px solid transparent;
+    }
+
+    @media (max-width: 480px) {
+      .hourly-strip { gap: 2px; }
+      .hour-pill { font-size: 0.65rem; padding: 4px 1px; }
+    }
+
+    .hour-pill.selected {
+      border-color: var(--text);
+      transform: scale(1.06);
+    }
+
+    .radar-row {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+
+    .radar-text {
+      flex: 1;
+      min-width: 200px;
+      font-size: 0.83rem;
+      color: var(--muted);
+    }
+
+    .legend {
+      margin-top: 32px;
+      padding: 18px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .legend-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .loading {
+      text-align: center;
+      padding: 40px;
+      color: var(--muted);
+    }
+
+    @keyframes windFlow {
+      0% { stroke-dashoffset: 36; }
+      100% { stroke-dashoffset: 0; }
+    }
+
+    .wind-streak {
+      stroke-dasharray: 12 24;
+      animation: windFlow 1.8s linear infinite;
+    }
+
+    .leaflet-control-attribution {
+      font-size: 8px !important;
+      background: rgba(253, 251, 247, 0.75) !important;
+    }
+    .leaflet-control-zoom {
+      border: 1px solid var(--border) !important;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.08) !important;
+    }
+    .leaflet-control-zoom a {
+      background-color: var(--card) !important;
+      color: var(--text) !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="logo">
+        <span class="logo-icon">✦</span> Reparito <span class="city">Miramar</span>
+      </div>
+      <button class="share-btn" onclick="compartir()">Compartir ↗</button>
+    </header>
+
+    <div class="hero-time" id="selected-time-label">Cargando pronóstico...</div>
+    <h1 id="headline">Buscando el mejor reparo en Miramar...</h1>
+
+    <div class="controls">
+      <div class="controls-top">
+        <div class="days" id="day-buttons"></div>
+        <div class="temp-pill" id="temp-display">☀️ --°</div>
+      </div>
+      <div class="slider-wrap">
+        <input type="range" id="hour-slider" min="8" max="20" value="14" step="1" />
+        <div class="hours-labels">
+          <span>8 h</span>
+          <span>11 h</span>
+          <span>14 h</span>
+          <span>17 h</span>
+          <span>20 h</span>
+        </div>
+      </div>
+      <div class="wind-summary" id="wind-details">Viento: -- km/h</div>
+    </div>
+
+    <div class="main-grid">
+      <div>
+        <div class="section-title">Mapa de playas</div>
+        <div class="map-box">
+          <div id="leaflet-map"></div>
+
+          <div class="map-compass">
+            <svg width="46" height="46" viewBox="-23 -23 46 46">
+              <text x="0" y="-13" text-anchor="middle" font-size="9" font-weight="800" fill="#4a453c">N</text>
+              <g id="compass-arrow" transform="rotate(0)">
+                <circle cx="0" cy="-9" r="2.3" fill="#c84b31" />
+                <line x1="0" y1="-7" x2="0" y2="11" stroke="#3d4f2f" stroke-width="2" stroke-linecap="round" />
+                <polyline points="-4,6 0,12 4,6" fill="none" stroke="#3d4f2f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+              </g>
+            </svg>
+          </div>
+
+          <div class="wind-overlay">
+            <svg viewBox="0 0 400 530" preserveAspectRatio="none">
+              <g id="wind-streaks-layer"></g>
+            </svg>
+          </div>
+        </div>
+        <div class="map-caption">Tocá un punto o hacé zoom para ver escolleras, arena, pasto y edificios.</div>
+      </div>
+
+      <div>
+        <div class="section-title">De más a menos reparo</div>
+        <div id="beach-list" class="beach-list">
+          <div class="loading">Consultando datos meteorológicos de Miramar...</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="legend">
+      <strong>Cómo sacamos la cuenta:</strong> Viento pronosticado × (1 − % de reparo según la orientación de la costa y lo que tiene detrás cada playa).
+      <div class="legend-grid">
+        <div><span class="badge reparito">Reparito</span> &lt; 12 km/h. Mate tranquilo.</div>
+        <div><span class="badge zafa">Zafa</span> 12 a 20 km/h. Con buzo se banca.</div>
+        <div><span class="badge vuela">Se vuela todo</span> 20 a 30 km/h. Solo valientes.</div>
+        <div><span class="badge no">Ni lo intentes</span> &gt; 30 km/h. Mejor pasear.</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const PLAYAS_MIRAMAR = [
+      {
+        id: "escollera-cero",
+        nombre: "Escollera cero",
+        corto: "Escollera cero",
+        lat: -38.259485,
+        lng: -57.805116,
+        detras: "médanos bajos, pastizal costero y la escollera norte de piedra",
+        reparo: { N: 18, NE: 5, E: 0, SE: 0, S: 6, SO: 32, O: 52, NO: 52 }
+      },
+      {
+        id: "playa-el-nautico",
+        nombre: "Playa El Náutico",
+        corto: "El Náutico",
+        lat: -38.2606565,
+        lng: -57.8077817,
+        detras: "médanos altos con pasto, club náutico y arboleda costera",
+        reparo: { N: 22, NE: 6, E: 0, SE: 0, S: 6, SO: 35, O: 58, NO: 56 }
+      },
+      {
+        id: "hijos-del-mar",
+        nombre: "Hijos del mar",
+        corto: "Hijos del mar",
+        lat: -38.2629058,
+        lng: -57.8131249,
+        detras: "médanos altos con pasto y construcciones bajas aisladas",
+        reparo: { N: 20, NE: 5, E: 0, SE: 0, S: 6, SO: 36, O: 60, NO: 58 }
+      },
+      {
+        id: "balneario-charly",
+        nombre: "Balneario Charly",
+        corto: "Balneario Charly",
+        lat: -38.2652658,
+        lng: -57.8194428,
+        detras: "médanos medianos, franja verde y arboleda baja",
+        reparo: { N: 24, NE: 6, E: 0, SE: 0, S: 8, SO: 38, O: 64, NO: 62 }
+      },
+      {
+        id: "bamboo-beach",
+        nombre: "Bamboo Beach",
+        corto: "Bamboo Beach",
+        lat: -38.2676664,
+        lng: -57.8199167,
+        detras: "médanos forestados, parador de madera y franja verde",
+        reparo: { N: 22, NE: 6, E: 0, SE: 0, S: 8, SO: 36, O: 62, NO: 60 }
+      },
+      {
+        id: "parador-mediterraneo",
+        nombre: "Parador Mediterráneo",
+        corto: "Parador Mediterráneo",
+        lat: -38.2686427,
+        lng: -57.8240448,
+        detras: "desembocadura del arroyo El Durazno, pastizal y comienzo de la rambla",
+        reparo: { N: 20, NE: 5, E: 0, SE: 0, S: 8, SO: 34, O: 58, NO: 56 }
+      },
+      {
+        id: "playa-de-miramar",
+        nombre: "Playa de Miramar",
+        corto: "Playa de Miramar",
+        lat: -38.2749832,
+        lng: -57.8311461,
+        detras: "línea de edificios altos de la costanera, vereda verde y escollera en T",
+        reparo: { N: 42, NE: 14, E: 0, SE: 0, S: 14, SO: 48, O: 76, NO: 74 }
+      },
+      {
+        id: "cantina-del-mar",
+        nombre: "Cantina del mar",
+        corto: "Cantina del mar",
+        lat: -38.2773525,
+        lng: -57.8346059,
+        detras: "parador costero, franja de pasto, edificios céntricos y escolleras en T",
+        reparo: { N: 40, NE: 14, E: 0, SE: 0, S: 14, SO: 48, O: 75, NO: 72 }
+      },
+      {
+        id: "paseo-de-la-canat",
+        nombre: "Paseo de La Canat Miramar",
+        corto: "Paseo de La Canat",
+        lat: -38.2794797,
+        lng: -57.8346813,
+        detras: "paseo costero con césped, edificios urbanos y escolleras en T",
+        reparo: { N: 42, NE: 14, E: 0, SE: 0, S: 15, SO: 48, O: 75, NO: 72 }
+      },
+      {
+        id: "cartel-de-miramar",
+        nombre: "Cartel de Miramar",
+        corto: "Cartel de Miramar",
+        lat: -38.281352,
+        lng: -57.8344946,
+        detras: "rambla con pasto, frente de edificios céntricos y escolleras en T",
+        reparo: { N: 42, NE: 14, E: 0, SE: 0, S: 16, SO: 50, O: 76, NO: 73 }
+      },
+      {
+        id: "muelle-miramar",
+        nombre: "Muelle Miramar",
+        corto: "Muelle Miramar",
+        lat: -38.2838209,
+        lng: -57.8345576,
+        detras: "estructura del muelle, paredón, edificios altos y escollera norte",
+        reparo: { N: 38, NE: 12, E: 0, SE: 0, S: 16, SO: 52, O: 74, NO: 70 }
+      },
+      {
+        id: "reloj-de-sol-miramar",
+        nombre: "Reloj de Sol Miramar",
+        corto: "Reloj de Sol",
+        lat: -38.2863663,
+        lng: -57.8364063,
+        detras: "paredón de costanera, franja verde, edificios y escollera",
+        reparo: { N: 40, NE: 12, E: 0, SE: 0, S: 15, SO: 50, O: 75, NO: 72 }
+      },
+      {
+        id: "pozo-de-la-burriqueta",
+        nombre: "Pozo de la burriqueta",
+        corto: "Pozo de la burriqueta",
+        lat: -38.2883966,
+        lng: -57.8382885,
+        detras: "camino de piedras, sector rocoso y escollera sur",
+        reparo: { N: 24, NE: 6, E: 0, SE: 0, S: 16, SO: 46, O: 68, NO: 66 }
+      }
+    ];
+
+    const DIRECCIONES = ["N", "NE", "E", "SE", "S", "SO", "O", "NO"];
+    const NOMBRES_VIENTO = {
+      N: "norte", NE: "noreste", E: "este", SE: "sudeste",
+      S: "sur", SO: "sudoeste", O: "oeste", NO: "noroeste"
+    };
+
+    const COLORES_PILL = {
+      reparito: { bg: "#5d7349", text: "#fff" },
+      zafa: { bg: "#d9b34c", text: "#25221e" },
+      vuela: { bg: "#d97a38", text: "#fff" },
+      no: { bg: "#b83b3b", text: "#fff" }
+    };
+
+    let weatherData = null;
+    let dayNames = ["Hoy", "Mañana", "Pasado"];
+    let selectedDayIndex = 0;
+    let selectedHour = 14;
+    let openBeachId = null;
+
+    let map = null;
+    let markersById = {};
+
+    function initMap() {
+      const boundsMiramar = L.latLngBounds(
+        [-38.2960, -57.8520],
+        [-38.2510, -57.7920]
+      );
+
+      map = L.map("leaflet-map", {
+        center: [-38.2745, -57.8235],
+        zoom: 14,
+        minZoom: 13,
+        maxZoom: 18,
+        maxBounds: boundsMiramar,
+        maxBoundsViscosity: 0.9,
+        zoomControl: false,
+        scrollWheelZoom: false
+      });
+
+      L.control.zoom({ position: "bottomright" }).addTo(map);
+
+      L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
+        attribution: "&copy; Esri &mdash; Miramar",
+        maxZoom: 18
+      }).addTo(map);
+
+      PLAYAS_MIRAMAR.forEach(p => {
+        const icon = L.divIcon({
+          className: "",
+          html: `
+            <div class="custom-pin-wrap" id="pin-wrap-${p.id}">
+              <div class="custom-pin-dot" id="pin-dot-${p.id}" style="background:#5d7349;"></div>
+              <div class="custom-pin-label">${p.corto}</div>
+            </div>
+          `,
+          iconSize: [145, 22],
+          iconAnchor: [6, 11]
+        });
+
+        const marker = L.marker([p.lat, p.lng], { icon }).addTo(map);
+        marker.on("click", () => seleccionarDesdeMapa(p.id));
+        markersById[p.id] = marker;
+      });
+    }
+
+    function gradosADireccion(grados) {
+      const index = Math.round(((grados %= 360) < 0 ? grados + 360 : grados) / 45) % 8;
+      return DIRECCIONES[index];
+    }
+
+    function obtenerCategoria(vientoReal) {
+      if (vientoReal < 12) return { clase: "reparito", texto: "Reparito" };
+      if (vientoReal <= 20) return { clase: "zafa", texto: "Zafa" };
+      if (vientoReal <= 30) return { clase: "vuela", texto: "Se vuela todo" };
+      return { clase: "no", texto: "Ni lo intentes" };
+    }
+
+    function textoReparo(porcentaje, dir) {
+      if (porcentaje >= 70) return `Bien tapada del ${dir}`;
+      if (porcentaje >= 35) return `Reparo medio del ${dir}`;
+      if (porcentaje > 0) return `Algo de reparo del ${dir}`;
+      return `El ${dir} le pega de lleno`;
+    }
+
+    function crearRadarSVG(reparoObj, vientoGrados) {
+      const cx = 55, cy = 55, maxR = 38;
+      const puntos = DIRECCIONES.map((dir, i) => {
+        const angulo = (i * 45 - 90) * (Math.PI / 180);
+        const r = (reparoObj[dir] / 100) * maxR;
+        const x = cx + r * Math.cos(angulo);
+        const y = cy + r * Math.sin(angulo);
+        return `${x.toFixed(1)},${y.toFixed(1)}`;
+      }).join(" ");
+
+      const angViento = (vientoGrados - 90) * (Math.PI / 180);
+      const vx = cx + (maxR - 4) * Math.cos(angViento);
+      const vy = cy + (maxR - 4) * Math.sin(angViento);
+
+      return `
+        <svg width="110" height="110" viewBox="0 0 110 110">
+          <circle cx="${cx}" cy="${cy}" r="${maxR}" fill="#efe9db" stroke="#d5ccb8" stroke-width="1"/>
+          <circle cx="${cx}" cy="${cy}" r="${maxR * 0.5}" fill="none" stroke="#d5ccb8" stroke-dasharray="2,2"/>
+          <line x1="${cx}" y1="${cy - maxR}" x2="${cx}" y2="${cy + maxR}" stroke="#d5ccb8" stroke-width="1"/>
+          <line x1="${cx - maxR}" y1="${cy}" x2="${cx + maxR}" y2="${cy}" stroke="#d5ccb8" stroke-width="1"/>
+          <polygon points="${puntos}" fill="rgba(66, 84, 50, 0.55)" stroke="#425432" stroke-width="1.5"/>
+          <circle cx="${vx.toFixed(1)}" cy="${vy.toFixed(1)}" r="4" fill="#25221e" stroke="#fff" stroke-width="1.2"/>
+          <text x="${cx}" y="11" text-anchor="middle" font-size="9" font-weight="bold" fill="#706a60">N</text>
+          <text x="102" y="${cy + 3}" text-anchor="middle" font-size="9" font-weight="bold" fill="#706a60">E</text>
+          <text x="${cx}" y="105" text-anchor="middle" font-size="9" font-weight="bold" fill="#706a60">S</text>
+          <text x="8" y="${cy + 3}" text-anchor="middle" font-size="9" font-weight="bold" fill="#706a60">O</text>
+        </svg>
+      `;
+    }
+
+    function actualizarMapa(resultados, gradosViento, velocidadViento, rafagasViento) {
+      const arrow = document.getElementById("compass-arrow");
+      if (arrow) {
+        arrow.setAttribute("transform", `rotate(${gradosViento})`);
+      }
+
+      const streaksLayer = document.getElementById("wind-streaks-layer");
+      if (streaksLayer) {
+        const intensidad = velocidadViento * 0.65 + (rafagasViento || velocidadViento) * 0.35;
+        const duracion = Math.max(0.55, 3.2 - intensidad * 0.055).toFixed(2);
+        let linesHTML = "";
+        for (let gx = -100; gx <= 500; gx += 75) {
+          for (let gy = -40; gy <= 560; gy += 85) {
+            const offsetX = (gy % 170 === 0) ? 28 : 0;
+            const x = gx + offsetX;
+            const y = gy;
+            linesHTML += `<line x1="${x}" y1="${y - 22}" x2="${x}" y2="${y + 22}" stroke="rgba(255, 255, 255, 0.55)" stroke-width="1.7" stroke-linecap="round" class="wind-streak" style="animation-duration:${duracion}s;" />`;
+          }
+        }
+        streaksLayer.innerHTML = `<g transform="rotate(${gradosViento}, 200, 265)">${linesHTML}</g>`;
+      }
+
+      const mapById = {};
+      resultados.forEach(r => { mapById[r.id] = r; });
+
+      PLAYAS_MIRAMAR.forEach(p => {
+        const info = mapById[p.id];
+        const isOpen = openBeachId === p.id;
+        const fillColor = info ? COLORES_PILL[info.categoria.clase].bg : "#5d7349";
+
+        const wrap = document.getElementById(`pin-wrap-${p.id}`);
+        const dot = document.getElementById(`pin-dot-${p.id}`);
+        if (dot) dot.style.backgroundColor = fillColor;
+        if (wrap) {
+          if (isOpen) {
+            wrap.classList.add("selected");
+          } else {
+            wrap.classList.remove("selected");
+          }
+        }
+        const marker = markersById[p.id];
+        if (marker) {
+          marker.setZIndexOffset(isOpen ? 1000 : 0);
+        }
+      });
+    }
+
+    async function cargarClima() {
+      const url = "https://api.open-meteo.com/v1/forecast?latitude=-38.2749&longitude=-57.8311&hourly=temperature_2m,wind_speed_10m,wind_direction_10m,wind_gusts_10m&timezone=America%2FArgentina%2FBuenos_Aires&forecast_days=3";
+      try {
+        const res = await fetch(url);
+        weatherData = await res.json();
+        iniciarUI();
+      } catch (err) {
+        document.getElementById("beach-list").innerHTML = `<div class="loading">Error al cargar el clima. Revisá tu conexión a internet.</div>`;
+      }
+    }
+
+    function iniciarUI() {
+      const ahora = new Date();
+      const horaActual = ahora.getHours();
+      if (horaActual >= 8 && horaActual <= 20) {
+        selectedHour = horaActual;
+        document.getElementById("hour-slider").value = selectedHour;
+      }
+
+      const pasado = new Date();
+      pasado.setDate(ahora.getDate() + 2);
+      const diasSemana = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
+      dayNames = ["Hoy", "Mañana", diasSemana[pasado.getDay()]];
+
+      const btnContainer = document.getElementById("day-buttons");
+      btnContainer.innerHTML = "";
+      dayNames.forEach((name, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "day-btn" + (idx === 0 ? " active" : "");
+        btn.textContent = name;
+        btn.onclick = () => {
+          document.querySelectorAll(".day-btn").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          selectedDayIndex = idx;
+          render();
+        };
+        btnContainer.appendChild(btn);
+      });
+
+      document.getElementById("hour-slider").addEventListener("input", (e) => {
+        selectedHour = parseInt(e.target.value, 10);
+        render();
+      });
+
+      render();
+    }
+
+    function render() {
+      if (!weatherData) return;
+
+      const indexHora = selectedDayIndex * 24 + selectedHour;
+      const temp = Math.round(weatherData.hourly.temperature_2m[indexHora]);
+      const viento = Math.round(weatherData.hourly.wind_speed_10m[indexHora]);
+      const rafagas = Math.round(weatherData.hourly.wind_gusts_10m[indexHora]);
+      const grados = weatherData.hourly.wind_direction_10m[indexHora];
+      const dir = gradosADireccion(grados);
+
+      document.getElementById("selected-time-label").textContent = `${dayNames[selectedDayIndex]} a las ${selectedHour}`;
+      document.getElementById("temp-display").textContent = `☀️ ${temp}°`;
+      document.getElementById("wind-details").innerHTML = `Viento del <strong>${NOMBRES_VIENTO[dir]}</strong> a <strong>${viento} km/h</strong> con ráfagas de hasta <strong>${rafagas} km/h</strong>`;
+
+      const resultados = PLAYAS_MIRAMAR.map(playa => {
+        const pctReparo = playa.reparo[dir] || 0;
+        const vientoLlegada = Math.round(viento * (1 - pctReparo / 100));
+
+        const tiraHoras = [];
+        for (let h = 8; h <= 20; h++) {
+          const idxH = selectedDayIndex * 24 + h;
+          const vH = weatherData.hourly.wind_speed_10m[idxH];
+          const dH = gradosADireccion(weatherData.hourly.wind_direction_10m[idxH]);
+          const rH = playa.reparo[dH] || 0;
+          const realH = Math.round(vH * (1 - rH / 100));
+          tiraHoras.push({ hora: h, cat: obtenerCategoria(realH) });
+        }
+
+        return {
+          ...playa,
+          pctReparo,
+          vientoLlegada,
+          categoria: obtenerCategoria(vientoLlegada),
+          tiraHoras
+        };
+      });
+
+      resultados.sort((a, b) => a.vientoLlegada - b.vientoLlegada);
+
+      if (!openBeachId && resultados.length > 0) {
+        openBeachId = resultados[0].id;
+      }
+
+      actualizarMapa(resultados, grados, viento, rafagas);
+
+      const mejor = resultados[0];
+      const todasReparito = resultados.every(r => r.vientoLlegada < 12);
+      const todasFeas = resultados.every(r => r.vientoLlegada > 25);
+
+      const headline = document.getElementById("headline");
+      if (todasReparito) {
+        headline.textContent = "Casi que no hay viento, hay reparito en todas las playas.";
+      } else if (todasFeas) {
+        headline.textContent = `Sopla fuerte del ${NOMBRES_VIENTO[dir]}. Está bravo en toda la costa de Miramar.`;
+      } else {
+        headline.textContent = `El mejor reparo está en ${mejor.nombre}.`;
+      }
+
+      const listContainer = document.getElementById("beach-list");
+      listContainer.innerHTML = resultados.map((p, i) => `
+        <div id="card-${p.id}" class="beach-card ${openBeachId === p.id ? "open" : ""}" onclick="toggleBeach('${p.id}')">
+          <div class="beach-header">
+            <div class="beach-left">
+              <div class="rank">${i + 1}</div>
+              <div>
+                <div class="beach-name">${p.nombre}</div>
+                <div class="beach-meta">
+                  <span class="badge ${p.categoria.clase}">${p.categoria.texto}</span>
+                  <span>${textoReparo(p.pctReparo, dir)}</span>
+                </div>
+              </div>
+            </div>
+            <div class="beach-right">
+              <div class="wind-val">${p.vientoLlegada}</div>
+              <div class="wind-unit">km/h te llegan</div>
+            </div>
+          </div>
+
+          <div class="beach-details" onclick="event.stopPropagation()">
+            <div style="font-size:0.88rem;">
+              Viento del ${dir} a <strong>${viento}</strong> km/h, reparo del <strong>${p.pctReparo}%</strong>: te llegan <strong>${p.vientoLlegada}</strong> km/h.
+            </div>
+
+            <div style="font-size:0.82rem; font-weight:700; margin-top:12px;">Cómo viene ${dayNames[selectedDayIndex].toLowerCase()}, hora por hora</div>
+            <div class="hourly-strip">
+              ${p.tiraHoras.map(item => {
+                const c = COLORES_PILL[item.cat.clase];
+                const isSel = item.hora === selectedHour ? "selected" : "";
+                return `<div class="hour-pill ${isSel}" style="background:${c.bg}; color:${c.text};" onclick="cambiarHora(${item.hora})">${item.hora}</div>`;
+              }).join("")}
+            </div>
+
+            <div style="font-size:0.82rem; font-weight:700;">Reparo según de dónde sople</div>
+            <div class="radar-row">
+              ${crearRadarSVG(p.reparo, grados)}
+              <div class="radar-text">
+                Lo verde es el reparo: cuanto más se estira hacia un lado, mejor te tapa cuando el viento viene de ahí. El puntito es el viento de esa hora.<br><br>
+                <strong>Detrás tiene:</strong> ${p.detras}.
+              </div>
+            </div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function toggleBeach(id) {
+      openBeachId = (openBeachId === id) ? null : id;
+      render();
+      if (openBeachId && map) {
+        const playa = PLAYAS_MIRAMAR.find(p => p.id === id);
+        if (playa) {
+          map.panTo([playa.lat, playa.lng], { animate: true });
+        }
+      }
+    }
+
+    function seleccionarDesdeMapa(id) {
+      openBeachId = id;
+      render();
+      const card = document.getElementById(`card-${id}`);
+      if (card) {
+        card.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+    }
+
+    function cambiarHora(h) {
+      selectedHour = h;
+      document.getElementById("hour-slider").value = h;
+      render();
+    }
+
+    async function compartir() {
+      const titular = document.getElementById("headline").textContent;
+      const momento = document.getElementById("selected-time-label").textContent;
+      const mensaje = `${momento}: ${titular} — Reparito Miramar`;
+      const urlActual = window.location.href.startsWith("http") ? window.location.href : "";
+
+      if (navigator.share) {
+        try {
+          await navigator.share({
+            title: "Reparito Miramar",
+            text: mensaje,
+            ...(urlActual ? { url: urlActual } : {})
+          });
+          return;
+        } catch (err) {
+          if (err.name === "AbortError") return;
+        }
+      }
+
+      const textoWa = encodeURIComponent(urlActual ? `${mensaje}\n${urlActual}` : mensaje);
+      window.open(`https://wa.me/?text=${textoWa}`, "_blank");
+    }
+
+    initMap();
+    cargarClima();
+  </script>
+</body>
+</html>
 
